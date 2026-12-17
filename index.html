@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Living Japanese — Real Conversation Books for Japanese Learners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            jp: ['Noto Sans JP', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            washi: '#FAF9F5',
+            sumi: '#172026',
+            inkmuted: '#53626C',
+            line: '#E5E2DA',
+            rj: '#1C3D5A',
+            n3: '#15766A',
+            n2: '#6B4C7A',
+            hanko: '#B23A2E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #172026;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overflow-x: hidden;
+    }
+    .jp-text {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    }
+    /* Subtle drifting Japanese calligraphy watermarks */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(2deg); }
+    }
+    .watermark {
+      position: absolute;
+      font-family: 'Noto Sans JP', serif;
+      font-weight: 700;
+      color: rgba(23, 32, 38, 0.032);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+    .wm-1 { animation: floatSlow 9s ease-in-out infinite; }
+    .wm-2 { animation: floatSlow 12s ease-in-out infinite reverse; }
+    .wm-3 { animation: floatSlow 10.5s ease-in-out infinite 1.5s; }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* Card hover lift */
+    .book-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 45px -18px rgba(23, 32, 38, 0.16);
+    }
+
+    /* 3D Flashcard flip */
+    .perspective { perspective: 1200px; }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      border-radius: 1rem;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+
+    /* Subtle pulse for ad dot */
+    @keyframes hankoPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(178, 58, 46, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(178, 58, 46, 0); }
+    }
+    .pulse-dot { animation: hankoPulse 2.4s infinite; }
+
+    
+    /* Anti-capture / Print protection */
+    body.protected-mode {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.protected-mode input,
+    body.protected-mode textarea,
+    body.protected-mode select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    @media print {
+      body * { display: none !important; }
+      body::before {
+        content: "Protected Content — Printing & PDF export are disabled.";
+        display: block !important;
+        background: #000 !important;
+        color: #fff !important;
+        padding: 40vh 2rem !important;
+        text-align: center !important;
+        font-family: Inter, sans-serif !important;
+        font-size: 18px !important;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF9F5; }
+    ::-webkit-scrollbar-thumb { background: #CFCBC1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A9A497; }
+  </style>
+</head>
+<body class="antialiased selection:bg-n3/15 selection:text-sumi">
+
+  <!-- Minimalist Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-line/80 bg-washi/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sumi text-xs font-bold text-white tracking-tight jp-text transition-transform duration-300 group-hover:rotate-6">生</span>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold tracking-tight text-sumi">Living Japanese</div>
+          <div class="text-[11px] text-inkmuted jp-text">生きた日本語シリーズ</div>
+        </div>
+      </a>
+      <nav class="hidden items-center gap-6 text-sm font-medium text-inkmuted md:flex">
+        <a href="#books" class="transition-colors hover:text-sumi">3 Books</a>
+        <a href="#explorer" class="transition-colors hover:text-sumi">Try Samples</a>
+        <a href="#flashcards" class="transition-colors hover:text-sumi">Flashcards</a>
+        <a href="#quiz" class="transition-colors hover:text-sumi">Book Finder</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <button id="openSavedBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-sumi transition hover:border-sumi/30">
+          <span>Saved</span>
+          <span id="savedCountBadge" class="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-sumi px-1 text-[10px] font-semibold text-white">0</span>
+        </button>
+        <button id="openAuthorBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-sumi px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-sumi/90">
+          Customize Ads
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-line/70">
+      <div class="watermark wm-1 -top-8 -left-6 text-[160px] sm:text-[240px]">話</div>
+      <div class="watermark wm-2 top-16 right-4 text-[140px] sm:text-[220px]">生</div>
+      <div class="watermark wm-3 bottom-0 left-1/3 text-[120px] sm:text-[180px]">響</div>
+
+      <div class="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
+        <div class="max-w-3xl">
+          <div class="reveal inline-flex items-center gap-2 rounded-full border border-line bg-white/90 px-3 py-1 text-xs font-medium text-inkmuted shadow-sm">
+            <span class="pulse-dot h-2 w-2 rounded-full bg-hanko"></span>
+            <span id="heroPromoBadge">3-Book Real Conversation Series · By Varad Naik</span>
+          </div>
+
+          <h1 class="reveal reveal-delay-1 mt-6 text-4xl font-bold tracking-tight text-sumi sm:text-6xl sm:leading-[1.08]">
+            Stop sounding like a textbook.
+            <span class="block text-n3 mt-1">Speak living Japanese.</span>
+          </h1>
+
+          <p class="reveal reveal-delay-2 mt-5 max-w-2xl text-base leading-relaxed text-inkmuted sm:text-lg">
+            Choose the right guide for your stage—from internet slang and Kansai speech to JLPT N3 and N2 grammar paired with real, everyday spoken models.
+          </p>
+
+          <div class="reveal reveal-delay-3 mt-8 flex flex-wrap items-center gap-3">
+            <a href="#books" class="inline-flex items-center gap-2 rounded-full bg-sumi px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sumi/90 hover:-translate-y-0.5">
+              Choose Your Book
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="#quiz" class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-sm font-semibold text-sumi transition hover:border-sumi/35 hover:-translate-y-0.5">
+              10-Second Book Finder
+            </a>
+            <a href="#explorer" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-inkmuted transition hover:text-sumi">
+              Preview real lessons
+            </a>
+          </div>
+        </div>
+
+        <!-- Animated Minimal Stats Bar -->
+        <div class="reveal reveal-delay-3 mt-14 grid grid-cols-2 gap-4 border-t border-line pt-8 sm:grid-cols-4">
+          <div>
+            <div class="text-2xl font-bold tracking-tight text-sumi sm:text-3xl"><span data-count="1193">0</span>+</div>
+            <div class="mt-0.5 text-xs font-medium uppercase tracking-wider text-inkmuted">Spoken & Study Entries</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold tracking-tight text-sumi sm:text-3xl"><span data-count="36">0</span></div>
+            <div class="mt-0.5 text-xs font-medium uppercase tracking-wider text-inkmuted">Structured Chapters</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold tracking-tight text-sumi sm:text-3xl"><span data-count="66">0</span></div>
+            <div class="mt-0.5 text-xs font-medium uppercase tracking-wider text-inkmuted">Dialogues & Labs</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold tracking-tight text-sumi sm:text-3xl"><span data-count="7">0</span></div>
+            <div class="mt-0.5 text-xs font-medium uppercase tracking-wider text-inkmuted">Speech Registers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core 3-Section Interactive Book Index -->
+    <section id="books" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <div class="reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-hanko">Index · 3 Paths</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-sumi sm:text-4xl">Choose what you want to learn</h2>
+        </div>
+        <p class="max-w-md text-sm text-inkmuted">
+          Click any volume to inspect its real chapters, listen to sample Japanese phrases, or jump straight to your store link.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        <!-- Section 01: Real Japanese -->
+        <article class="book-card reveal reveal-delay-1 flex flex-col justify-between rounded-2xl border border-line bg-white p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-rj"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-rj">01 · Everyday Fluency</span>
+              <span id="badge-rj" class="rounded-full bg-rj/10 px-2.5 py-0.5 text-[11px] font-semibold text-rj">557 entries</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-bold tracking-tight text-sumi">Real Japanese</h3>
+            <p class="mt-0.5 text-sm font-medium text-rj jp-text">話し方で変わる、リアルな日本語</p>
+            <p class="mt-3 text-sm leading-relaxed text-inkmuted">
+              From internet slang, super-casual friend talk, and Kansai speech to polite daily phrases and respectful keigo.
+            </p>
+            <ul class="mt-5 space-y-2 border-t border-line/70 pt-4 text-xs text-inkmuted">
+              <li class="flex items-center justify-between"><span>Original chapters</span><strong class="text-sumi">12</strong></li>
+              <li class="flex items-center justify-between"><span>Mini conversations</span><strong class="text-sumi">36</strong></li>
+              <li class="flex items-center justify-between"><span>Register comparisons</span><strong class="text-sumi">10</strong></li>
+              <li class="flex items-center justify-between"><span>Romaji + kana readings</span><strong class="text-sumi">Included</strong></li>
+            </ul>
+          </div>
+          <div class="mt-7 flex flex-col gap-2.5">
+            <a id="full-rj" href="real-japanese.html" target="_self" rel="noopener noreferrer" class="w-full rounded-xl bg-rj px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-rj/90">
+              Open Full HTML Book →
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-preview="rj" class="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-sumi transition hover:border-rj/40 hover:text-rj">
+                Quick Preview
+              </button>
+              <a id="cta-rj" href="#bundle" class="rounded-xl border border-line bg-washi px-3 py-2 text-center text-xs font-semibold text-sumi transition hover:border-rj/40 hover:text-rj">
+                Buy <span id="price-rj" class="text-inkmuted font-medium"></span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 02: JLPT N3 -->
+        <article class="book-card reveal reveal-delay-2 flex flex-col justify-between rounded-2xl border border-n3/30 bg-white p-7 relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-n3"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-n3">02 · Intermediate</span>
+              <span class="rounded-full bg-hanko/10 px-2.5 py-0.5 text-[11px] font-semibold text-hanko">Popular Start</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-bold tracking-tight text-sumi">JLPT N3 Edition</h3>
+            <p class="mt-0.5 text-sm font-medium text-n3 jp-text">生きた日本語 · Real Conversation</p>
+            <p class="mt-3 text-sm leading-relaxed text-inkmuted">
+              Turn textbook exam grammar into natural, longer conversational turns with hidden patterns and everyday reactions.
+            </p>
+            <ul class="mt-5 space-y-2 border-t border-line/70 pt-4 text-xs text-inkmuted">
+              <li class="flex items-center justify-between"><span>Study entries</span><strong class="text-sumi">362</strong></li>
+              <li class="flex items-center justify-between"><span>New spoken models</span><strong class="text-sumi">362</strong></li>
+              <li class="flex items-center justify-between"><span>Mini-dialogues</span><strong class="text-sumi">18</strong></li>
+              <li class="flex items-center justify-between"><span>Hidden grammar + Kansai</span><strong class="text-sumi">Bonus included</strong></li>
+            </ul>
+          </div>
+          <div class="mt-7 flex flex-col gap-2.5">
+            <a id="full-n3" href="jlpt-n3.html" target="_self" rel="noopener noreferrer" class="w-full rounded-xl bg-n3 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-n3/90">
+              Open Full HTML Book →
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-preview="n3" class="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-sumi transition hover:border-n3/40 hover:text-n3">
+                Quick Preview
+              </button>
+              <a id="cta-n3" href="#bundle" class="rounded-xl border border-line bg-washi px-3 py-2 text-center text-xs font-semibold text-sumi transition hover:border-n3/40 hover:text-n3">
+                Buy <span id="price-n3" class="text-inkmuted font-medium"></span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 03: JLPT N2 -->
+        <article class="book-card reveal reveal-delay-3 flex flex-col justify-between rounded-2xl border border-line bg-white p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-n2"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-n2">03 · Inter.–Advanced</span>
+              <span id="badge-n2" class="rounded-full bg-n2/10 px-2.5 py-0.5 text-[11px] font-semibold text-n2">274 lessons</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-bold tracking-tight text-sumi">JLPT N2 Edition</h3>
+            <p class="mt-0.5 text-sm font-medium text-n2 jp-text">教科書の先へ。生きた日本語。</p>
+            <p class="mt-3 text-sm leading-relaxed text-inkmuted">
+              Master nuance, attitude, and high-level grammar—knowing when a pattern fits relaxed speech versus formal writing.
+            </p>
+            <ul class="mt-5 space-y-2 border-t border-line/70 pt-4 text-xs text-inkmuted">
+              <li class="flex items-center justify-between"><span>Core grammar lessons</span><strong class="text-sumi">180</strong></li>
+              <li class="flex items-center justify-between"><span>Hidden speech patterns</span><strong class="text-sumi">38</strong></li>
+              <li class="flex items-center justify-between"><span>Everyday + Kansai bonus</span><strong class="text-sumi">56</strong></li>
+              <li class="flex items-center justify-between"><span>Conversation labs</span><strong class="text-sumi">12</strong></li>
+            </ul>
+          </div>
+          <div class="mt-7 flex flex-col gap-2.5">
+            <a id="full-n2" href="jlpt-n2.html" target="_self" rel="noopener noreferrer" class="w-full rounded-xl bg-n2 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-n2/90">
+              Open Full HTML Book →
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-preview="n2" class="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-sumi transition hover:border-n2/40 hover:text-n2">
+                Quick Preview
+              </button>
+              <a id="cta-n2" href="#bundle" class="rounded-xl border border-line bg-washi px-3 py-2 text-center text-xs font-semibold text-sumi transition hover:border-n2/40 hover:text-n2">
+                Buy <span id="price-n2" class="text-inkmuted font-medium"></span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Featured Ad / Series Spotlight Banner -->
+    <section id="bundle" class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+      <div class="reveal relative overflow-hidden rounded-3xl bg-sumi px-7 py-10 text-white sm:px-12 sm:py-12">
+        <div class="watermark -right-4 -bottom-10 text-[180px] text-white/[0.04]">本</div>
+        <div class="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
+              <span id="adLabel">Featured Book Series · Sponsored Space</span>
+            </span>
+            <h2 id="adHeadline" class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+              Get all 3 Living Japanese editions in one complete path.
+            </h2>
+            <p id="adBody" class="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
+              Combine Real Japanese (Slang to Keigo), JLPT N3, and JLPT N2 to recognize formal patterns effortlessly and speak naturally in every room.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 sm:flex-row lg:flex-col shrink-0">
+            <a id="adPrimaryCta" href="#books" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-sumi transition hover:bg-washi">
+              <span id="adPrimaryText">View Book Links</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <button type="button" id="openAuthorBtn2" class="rounded-xl border border-white/20 px-5 py-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/10">
+              Edit Ad Copy & Store Links
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sample Explorer -->
+    <section id="explorer" class="border-y border-line/70 bg-white/60 py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <div class="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-n3">Live Preview</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-sumi">Explore real entries from the books</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggleReadingBtn" type="button" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-sumi transition hover:border-sumi/30">
+              Readings: On
+            </button>
+            <button id="toggleEnglishBtn" type="button" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-sumi transition hover:border-sumi/30">
+              English: On
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="reveal mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap gap-1.5" id="bookFilterTabs">
+            <button type="button" data-filter-book="all" class="filter-tab rounded-full bg-sumi px-3.5 py-1.5 text-xs font-semibold text-white transition">All Books</button>
+            <button type="button" data-filter-book="rj" class="filter-tab rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-inkmuted transition hover:text-sumi">Real Japanese</button>
+            <button type="button" data-filter-book="n3" class="filter-tab rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-inkmuted transition hover:text-sumi">JLPT N3</button>
+            <button type="button" data-filter-book="n2" class="filter-tab rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-inkmuted transition hover:text-sumi">JLPT N2</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="registerFilter" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-sumi focus:border-sumi focus:outline-none">
+              <option value="all">All Registers</option>
+              <option value="slang">Slang / Net</option>
+              <option value="casual">Casual / Spoken</option>
+              <option value="kansai">Kansai / Regional</option>
+              <option value="natural">Natural / Everyday</option>
+              <option value="polite">Polite / Keigo</option>
+              <option value="formal">Formal / Written</option>
+            </select>
+            <input id="sampleSearch" type="search" placeholder="Search Japanese or English..." class="w-full sm:w-56 rounded-full border border-line bg-white px-4 py-1.5 text-xs text-sumi placeholder:text-inkmuted/70 focus:border-sumi focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="samplesGrid" class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="samplesEmpty" class="hidden mt-8 rounded-2xl border border-dashed border-line bg-white p-10 text-center text-sm text-inkmuted">
+          No sample entries match that filter. Try clearing the search or choosing another book.
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Flashcard Studio + 10-Second Book Finder -->
+    <section id="flashcards" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <!-- Flashcard Deck -->
+        <div class="lg:col-span-7 reveal">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-rj">Practice Studio</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-sumi">Quick recall flashcards</h2>
+          <p class="mt-2 text-sm text-inkmuted">Tap a card to reveal the English meaning, nuance note, and real spoken example.</p>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="deckButtons">
+              <button type="button" data-deck="all" class="deck-btn rounded-full bg-sumi px-3 py-1 text-xs font-semibold text-white">Mixed</button>
+              <button type="button" data-deck="rj" class="deck-btn rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-inkmuted">Real JP</button>
+              <button type="button" data-deck="n3" class="deck-btn rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-inkmuted">N3</button>
+              <button type="button" data-deck="n2" class="deck-btn rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-inkmuted">N2</button>
+            </div>
+            <span id="cardProgress" class="text-xs font-medium text-inkmuted">1 / 12</span>
+          </div>
+
+          <div class="perspective mt-5">
+            <div id="flashcard" class="flashcard-inner" tabindex="0" role="button" aria-label="Flip flashcard">
+              <div class="flashcard-face border border-line bg-white shadow-sm text-center">
+                <span id="fcBadge" class="rounded-full bg-washi px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-inkmuted">REAL JAPANESE</span>
+                <div id="fcTerm" class="mt-5 text-3xl font-bold text-sumi jp-text sm:text-4xl"></div>
+                <div id="fcReading" class="mt-2 text-sm text-inkmuted"></div>
+                <div class="mt-6 text-[11px] font-medium text-inkmuted/80">Click or press Space to flip</div>
+              </div>
+              <div class="flashcard-face flashcard-back border border-n3/30 bg-[#F2F8F6] text-center shadow-sm">
+                <div id="fcMeaning" class="text-lg font-bold text-sumi"></div>
+                <p id="fcExampleJp" class="mt-4 text-base font-medium text-n3 jp-text"></p>
+                <p id="fcExampleEn" class="mt-1 text-xs text-inkmuted"></p>
+                <p id="fcNote" class="mt-3 max-w-md text-[11px] leading-relaxed text-inkmuted"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="fcPrevBtn" type="button" class="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-sumi transition hover:border-sumi/30">← Previous</button>
+              <button id="fcNextBtn" type="button" class="rounded-full bg-sumi px-4 py-2 text-xs font-semibold text-white transition hover:bg-sumi/90">Next Card →</button>
+            </div>
+            <button id="fcListenBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-sumi transition hover:border-n3/40 hover:text-n3">
+              <span>Listen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 10-Second Book Finder Quiz -->
+        <div id="quiz" class="lg:col-span-5 reveal reveal-delay-2">
+          <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-hanko">Book Finder</p>
+            <h3 class="mt-2 text-xl font-bold tracking-tight text-sumi">Not sure which book to pick?</h3>
+            <p class="mt-1 text-xs text-inkmuted">Answer two quick questions to get matched.</p>
+
+            <div class="mt-5 space-y-5">
+              <div>
+                <div class="text-xs font-semibold text-sumi">1. What is your main goal right now?</div>
+                <div class="mt-2 grid gap-2" id="quizGoalBtns">
+                  <button type="button" data-goal="speak" class="quiz-opt rounded-xl border border-line bg-washi/60 px-3.5 py-2.5 text-left text-xs font-medium text-sumi transition hover:border-sumi/40">
+                    Sound natural with friends, slang & Kansai
+                  </button>
+                  <button type="button" data-goal="n3" class="quiz-opt rounded-xl border border-line bg-washi/60 px-3.5 py-2.5 text-left text-xs font-medium text-sumi transition hover:border-sumi/40">
+                    Bridge JLPT N3 exam grammar into conversation
+                  </button>
+                  <button type="button" data-goal="n2" class="quiz-opt rounded-xl border border-line bg-washi/60 px-3.5 py-2.5 text-left text-xs font-medium text-sumi transition hover:border-sumi/40">
+                    Master advanced nuance, attitude & JLPT N2
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-sumi">2. Your current comfort level?</div>
+                <div class="mt-2 grid grid-cols-3 gap-2" id="quizLevelBtns">
+                  <button type="button" data-level="early" class="quiz-lvl rounded-xl border border-line bg-washi/60 px-2.5 py-2 text-center text-xs font-medium text-sumi transition hover:border-sumi/40">N5–N4</button>
+                  <button type="button" data-level="mid" class="quiz-lvl rounded-xl border border-line bg-washi/60 px-2.5 py-2 text-center text-xs font-medium text-sumi transition hover:border-sumi/40">N3</button>
+                  <button type="button" data-level="adv" class="quiz-lvl rounded-xl border border-line bg-washi/60 px-2.5 py-2 text-center text-xs font-medium text-sumi transition hover:border-sumi/40">N2+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="quizResult" class="hidden mt-6 rounded-xl border border-n3/30 bg-[#F2F8F6] p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-n3">Recommended Match</div>
+              <div id="qrTitle" class="mt-1 text-base font-bold text-sumi"></div>
+              <p id="qrReason" class="mt-1 text-xs leading-relaxed text-inkmuted"></p>
+              <button id="qrOpenBtn" type="button" class="mt-3 w-full rounded-lg bg-sumi px-3 py-2 text-xs font-semibold text-white transition hover:bg-sumi/90">
+                Preview Recommended Book
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="border-t border-line bg-white/70">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-8 text-xs text-inkmuted sm:flex-row sm:items-center sm:px-8">
+      <div>
+        <strong class="text-sumi">Living Japanese Series</strong> · Authored by Varad Naik · Ready to embed in Google Sites
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" id="footerAuthorBtn" class="font-medium text-sumi underline underline-offset-4 hover:text-n3">
+          Customize Ads & Google Sites Guide
+        </button>
+        <a href="#top" class="hover:text-sumi">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Book Preview Modal -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sumi/55 p-4 backdrop-blur-sm">
+    <div class="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-washi shadow-2xl border border-line">
+      <div id="pmHeaderBar" class="h-1.5 w-full bg-sumi"></div>
+      <div class="flex items-start justify-between gap-4 border-b border-line bg-white px-6 py-5">
+        <div>
+          <span id="pmKicker" class="text-[11px] font-bold uppercase tracking-widest text-inkmuted"></span>
+          <h3 id="pmTitle" class="mt-1 text-2xl font-bold tracking-tight text-sumi"></h3>
+          <p id="pmSubtitle" class="text-sm text-inkmuted jp-text"></p>
+        </div>
+        <button id="closePreviewBtn" type="button" class="rounded-full border border-line p-2 text-inkmuted transition hover:bg-washi hover:text-sumi" aria-label="Close preview">✕</button>
+      </div>
+      <div class="overflow-y-auto px-6 py-5 space-y-6">
+        <p id="pmDesc" class="text-sm leading-relaxed text-inkmuted"></p>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sumi">Contents & Chapters</h4>
+          <ul id="pmChapters" class="mt-3 grid gap-2 sm:grid-cols-2 text-xs text-inkmuted"></ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sumi">Sample Entries from This Volume</h4>
+          <div id="pmSamples" class="mt-3 space-y-3"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-white px-6 py-4">
+        <span class="text-xs text-inkmuted">Want to link this button to Amazon KDP or Gumroad? Click <strong class="text-sumi">Customize Ads</strong>.</span>
+        <a id="pmBuyBtn" href="#bundle" class="rounded-xl bg-sumi px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-sumi/90">
+          Get This Book
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Phrases Drawer -->
+  <div id="savedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sumi/50 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-line bg-washi shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line bg-white px-5 py-4">
+        <h3 class="text-base font-bold text-sumi">Your Saved Phrases</h3>
+        <button id="closeSavedBtn" type="button" class="rounded-full border border-line px-2.5 py-1 text-xs text-inkmuted hover:text-sumi">✕</button>
+      </div>
+      <div id="savedList" class="overflow-y-auto p-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Author Ad & Google Sites Customization Modal -->
+  <div id="authorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sumi/55 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-washi shadow-2xl">
+      <div class="flex items-center justify-between border-b border-line bg-white px-6 py-4">
+        <div>
+          <h3 class="text-lg font-bold text-sumi">Customize Book Ads & Google Sites Embed</h3>
+          <p class="text-xs text-inkmuted">Changes preview immediately and save in your browser.</p>
+        </div>
+        <button id="closeAuthorBtn" type="button" class="rounded-full border border-line px-2.5 py-1 text-xs text-inkmuted hover:text-sumi">✕</button>
+      </div>
+      <div class="overflow-y-auto px-6 py-5 space-y-5 text-xs">
+        <div class="rounded-xl border border-n3/25 bg-[#F2F8F6] p-4 leading-relaxed text-sumi">
+          <div class="font-bold text-n3 uppercase tracking-wider text-[11px]">How to put this on Google Sites</div>
+          <ol class="mt-1.5 list-decimal pl-4 space-y-1 text-inkmuted">
+            <li>Open <strong class="text-sumi">sites.google.com</strong> and create a blank site.</li>
+            <li>Go to <strong class="text-sumi">Insert → Embed → Embed code</strong>.</li>
+            <li>Paste this entire HTML file's code into the box, click <strong class="text-sumi">Next → Insert</strong>, and drag the frame full-width.</li>
+          </ol>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
+          <div>
+            <div class="font-semibold text-sumi">Content & Screenshot Deterrent</div>
+            <div class="text-[11px] text-inkmuted">Blacks out screen on blur/shortcuts, disables copy, right-click & printing.</div>
+          </div>
+          <input id="cfgProtectMode" type="checkbox" class="h-4 w-4 accent-sumi" />
+        </label>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block sm:col-span-2">
+            <span class="font-semibold text-sumi">Featured Ad Headline</span>
+            <input id="cfgAdHeadline" type="text" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="font-semibold text-sumi">Featured Ad Body Copy</span>
+            <textarea id="cfgAdBody" rows="2" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi"></textarea>
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">Bundle / Main Ad Link URL</span>
+            <input id="cfgBundleUrl" type="url" placeholder="https://www.amazon.com/..." class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">Main Ad Button Text</span>
+            <input id="cfgBundleText" type="text" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">Real Japanese Buy URL</span>
+            <input id="cfgUrlRj" type="url" placeholder="https://..." class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">Real Japanese Price Label</span>
+            <input id="cfgPriceRj" type="text" placeholder="e.g. $14.99" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">JLPT N3 Buy URL</span>
+            <input id="cfgUrlN3" type="url" placeholder="https://..." class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">JLPT N3 Price Label</span>
+            <input id="cfgPriceN3" type="text" placeholder="e.g. $16.99" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">JLPT N2 Buy URL</span>
+            <input id="cfgUrlN2" type="url" placeholder="https://..." class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+          <label class="block">
+            <span class="font-semibold text-sumi">JLPT N2 Price Label</span>
+            <input id="cfgPriceN2" type="text" placeholder="e.g. $16.99" class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-sumi" />
+          </label>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 border-t border-line bg-white px-6 py-4">
+        <button id="resetAuthorBtn" type="button" class="rounded-lg border border-line px-4 py-2 text-xs font-medium text-inkmuted hover:text-sumi">Reset</button>
+        <button id="saveAuthorBtn" type="button" class="rounded-lg bg-sumi px-5 py-2 text-xs font-semibold text-white hover:bg-sumi/90">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Black Screen Protection Overlay -->
+  <div id="privacyBlackout" class="fixed inset-0 z-[9999] hidden flex-col items-center justify-center bg-black px-6 text-center text-white">
+    <div class="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 text-xl font-bold jp-text">護</div>
+    <h3 class="mt-4 text-xl font-semibold tracking-tight">Protected Content</h3>
+    <p id="blackoutReason" class="mt-2 max-w-sm text-xs text-slate-300">
+      Screen capture and copying are restricted on this page. Return focus to continue reading.
+    </p>
+    <button id="dismissBlackoutBtn" type="button" class="mt-6 rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-slate-200">
+      Resume Viewing
+    </button>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-full bg-sumi px-4 py-2.5 text-xs font-medium text-white shadow-lg"></div>
+
+  <script>
+    const BOOKS_DATA = {"rj": {"chapters": ["01. Slang & online life ネットと若者言葉 · 44 entries", "02. Big reactions & rough language リアクションと強い言い方 · 35 entries", "03. Super-casual chat & LINE 友達との会話・LINE · 42 entries", "04. Natural conversational glue 会話をつなぐ言葉 · 63 entries", "05. Feelings, people & relationships 気持ちと人間関係 · 59 entries", "06. Kansai speech in context 関西弁 · 41 entries", "07. Sound, movement & vivid descriptions オノマトペ · 35 entries", "08. Everyday actions & surroundings 暮らしの動詞と単語 · 94 entries", "09. Thought, decisions & life skills 考え方と生活の語彙 · 63 entries", "10. Polite everyday conversations 丁寧な日常会話 · 24 entries", "11. Work, school & official vocabulary 仕事・学校・手続き · 31 entries", "12. High-formality & respectful speech 敬語と改まった表現 · 26 entries"], "samples": [{"id": "RJ-001", "num": "001", "book": "rj", "register": "SLANG / NET", "term": "すきぴ", "reading": "すきぴ", "meaning": "Someone you like; your crush or favorite person.", "note": "Playful affectionate chat; not a fixed equivalent of boyfriend or girlfriend.", "example_jp": "すきぴから返信きた！", "example_en": "My crush replied!"}, {"id": "RJ-002", "num": "002", "book": "rj", "register": "SLANG / NET", "term": "kwsk／詳しく", "reading": "くわしく", "meaning": "Tell me more; details, please.", "note": "kwsk is typed internet shorthand, often dated or forum-like; say 詳しく聞かせて in speech.", "example_jp": "え、何があったの？詳しく！", "example_en": "Wait, what happened? Tell me more!"}, {"id": "RJ-044", "num": "044", "book": "rj", "register": "EVERYDAY / NEUTRAL", "term": "イエベ／ブルベ", "reading": "いえべ／ぶるべ", "meaning": "Warm-toned / cool-toned personal color categories.", "note": "Makeup and fashion discussion; these are styling labels, not medical categories.", "example_jp": "私、ブルベだと思ってたけどイエベかも。", "example_en": "I thought I was cool-toned, but I might be warm-toned."}, {"id": "RJ-055", "num": "055", "book": "rj", "register": "SUPER CASUAL", "term": "微妙", "reading": "びみょう", "meaning": "Not quite right; meh; uncertain.", "note": "Often a softened negative evaluation in casual talk; literally subtle in other contexts.", "example_jp": "味はいいけど、値段がちょっと微妙かな。", "example_en": "The taste is good, but I'm not so sure about the price."}, {"id": "RJ-056", "num": "056", "book": "rj", "register": "SUPER CASUAL", "term": "最悪", "reading": "さいあく", "meaning": "The worst; awful.", "note": "Express frustration, but saying someone is 最悪 is strong criticism.", "example_jp": "最悪、傘忘れた日に限って雨だ。", "example_en": "Just my luck, it's raining the day I forgot my umbrella."}, {"id": "RJ-121", "num": "121", "book": "rj", "register": "EVERYDAY / NEUTRAL", "term": "なるほど", "reading": "なるほど", "meaning": "I see; that makes sense.", "note": "Neutral reaction; for a superior, そうなんですね may be less evaluative.", "example_jp": "なるほど、そういうことだったんだ。", "example_en": "I see, so that's what it was."}, {"id": "RJ-248", "num": "248", "book": "rj", "register": "KANSAI / REGIONAL", "term": "〜へん", "reading": "へん", "meaning": "Kansai negative ending.", "note": "Forms vary by verb and area: 食べへん, 行かへん, せえへん; not just replacing ない mechanically.", "example_jp": "今日、学校行かへんの？", "example_en": "Aren't you going to school today?"}, {"id": "RJ-249", "num": "249", "book": "rj", "register": "KANSAI / REGIONAL", "term": "や", "reading": "や", "meaning": "Plain copula corresponding to だ.", "note": "Kansai plain speech; polite です remains common.", "example_jp": "これ、めっちゃええ店やな。", "example_en": "This is a really nice place, isn't it?"}, {"id": "RJ-481", "num": "481", "book": "rj", "register": "POLITE", "term": "よい週末を", "reading": "よいしゅうまつを", "meaning": "Have a good weekend.", "note": "A friendly parting wish; 良い週末をお過ごしください is fuller and polite.", "example_jp": "では、良い週末を。", "example_en": "Well then, have a nice weekend."}, {"id": "RJ-482", "num": "482", "book": "rj", "register": "POLITE", "term": "お大事に", "reading": "おだいじに", "meaning": "Take care; hope you feel better.", "note": "For illness or injury; not a generic farewell to healthy people.", "example_jp": "無理しないでくださいね。お大事に。", "example_en": "Please don't overdo it. Take care."}, {"id": "RJ-509", "num": "509", "book": "rj", "register": "FORMAL / SPECIFIC", "term": "記入漏れ", "reading": "きにゅうもれ", "meaning": "Missing information in a form.", "note": "Applications and office forms; everyday 書き忘れ.", "example_jp": "すみません、住所の記入漏れがありました。", "example_en": "I'm sorry, the address was left blank."}, {"id": "RJ-510", "num": "510", "book": "rj", "register": "FORMAL / SPECIFIC", "term": "解除／削除", "reading": "かいじょ／さくじょ", "meaning": "Release, cancel a setting or restriction / delete.", "note": "解除 is not universal undo; 削除 removes data or text.", "example_jp": "間違って消さないように、先にロックを解除してください。", "example_en": "First unlock it so you don't delete it by mistake."}, {"id": "RJ-532", "num": "532", "book": "rj", "register": "HIGH FORMALITY", "term": "お許しください", "reading": "おゆるしください", "meaning": "Please forgive me; please allow this.", "note": "Source expression: solemn, weighty apology or request for pardon; too dramatic for a minor lateness.", "example_jp": "失礼な発言をしてしまいました。どうかお許しください。", "example_en": "I made an inappropriate remark. Please forgive me."}, {"id": "RJ-533", "num": "533", "book": "rj", "register": "HIGH FORMALITY", "term": "申し訳ございません", "reading": "もうしわけございません", "meaning": "I sincerely apologize.", "note": "Service or serious professional apology; take responsibility and state corrective action.", "example_jp": "ご案内に誤りがあり、申し訳ございません。", "example_en": "We sincerely apologize for the error in our guidance."}], "total_entries": 557}, "n3": {"chapters": ["Chapter 1 — A001–A025", "Chapter 2 — A026–A050", "Chapter 3 — A051–A075", "Chapter 4 — A076–A100", "Chapter 5 — A101–A125", "Chapter 6 — A126–A150", "Chapter 7 — A151–A175", "Chapter 8 — A176–A200", "Chapter 9 — A201–A225", "Chapter 10 — B001–B020", "Chapter 11 — B021–B040", "Chapter 12 — B041–B059", "Hidden grammar • 1: Speaking naturally", "Hidden grammar • 2: Nuance and structure", "Everyday phrases • 1: Candid conversations", "Everyday phrases • 2: Reactions and reassurance", "Everyday phrases • 3: Everyday responses", "Everyday phrases • 4: Feelings and nuance"], "samples": [{"id": "N3-A001", "num": "A001", "book": "n3", "register": "Natural/Casual", "term": "について", "reading": "Ni tsuite", "meaning": "About/Regarding", "note": "Conversational alt: ～のこと (no koto)", "example_jp": "将来について、もっと真剣に考えないとね。", "example_en": "I need to think more seriously about the future."}, {"id": "N3-A029", "num": "A029", "book": "n3", "register": "Formal/Written", "term": "再び", "reading": "Futatabi", "meaning": "Again", "note": "Conversational alt: また (mata), もう一回 (mou ikkai)", "example_jp": "再びお会いできる日を楽しみにしています。", "example_en": "I look forward to the day we can meet again."}, {"id": "N3-A057", "num": "A057", "book": "n3", "register": "Formal", "term": "次第", "reading": "Shidai", "meaning": "As soon as", "note": "Conversational alt: ～たらすぐに (tara sugu ni)", "example_jp": "分かり次第、すぐ連絡するね。", "example_en": "As soon as I know, I'll contact you."}, {"id": "N3-A085", "num": "A085", "book": "n3", "register": "Natural", "term": "ふりをする", "reading": "Furi wo suru", "meaning": "Pretend to", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "聞こえないふりをしないで！", "example_en": "Don't pretend you can't hear me!"}, {"id": "N3-A113", "num": "A113", "book": "n3", "register": "Natural", "term": "どれだけ～ても", "reading": "Doredake ~ temo", "meaning": "No matter how much... (Conditional pattern)", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "どれだけ食べても太らない人、うらやましい。", "example_en": "I'm jealous of people who don't get fat no matter how much they eat."}, {"id": "N3-A141", "num": "A141", "book": "n3", "register": "Natural/Kansai", "term": "で (De) → よ (Yo)", "reading": "", "meaning": "Emphasis / Assertion (Sentence ending particle, Kansai version replaces よ)", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "これ、すごく美味しいよ！", "example_en": "This is super tasty, you know!"}, {"id": "N3-A169", "num": "A169", "book": "n3", "register": "Natural", "term": "なんなら", "reading": "Nannara", "meaning": "If you like / In that case / Actually (Conjunction to offer an alternative)", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "なんなら私がやろうか？", "example_en": "If you want, shall I do it?"}, {"id": "N3-A197", "num": "A197", "book": "n3", "register": "Natural", "term": "～そう", "reading": "Sou", "meaning": "Looks like / Seems like (Conjecture)", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "雨降りそうだから傘持っていこう。", "example_en": "It looks like it'll rain, so let's bring an umbrella."}, {"id": "N3-A225", "num": "A225", "book": "n3", "register": "Natural", "term": "ばかり", "reading": "Bakari", "meaning": "Only / Just / Nothing but (Suffix)", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "遊んでばかりいないで勉強しなさい！", "example_en": "Don't just play around, study!"}, {"id": "N3-B028", "num": "B028", "book": "n3", "register": "Natural/Casual", "term": "の中で", "reading": "No naka de", "meaning": "Inside of; among.", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "スポーツの中で何が一番好き？", "example_en": "Among sports, what do you like the best?"}, {"id": "N3-B056", "num": "B056", "book": "n3", "register": "Natural/Casual", "term": "より", "reading": "Yori", "meaning": "More than; compared to.", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "花より団子だね。", "example_en": "Dumplings over flowers."}, {"id": "N3-C025 · EXTRACTED PATTERN", "num": "C025 · EXTRACTED PATTERN", "book": "n3", "register": "Natural", "term": "～のかな", "reading": "no kana", "meaning": "I wonder…", "note": "Bridges exam grammar to relaxed daily speech.", "example_jp": "1ドルは今、何円にあたるのかな？", "example_en": "I wonder what 1 dollar corresponds to in yen right now?"}], "total_entries": 362}, "n2": {"chapters": ["01 · Commitment, conditions & choices 001–015", "02 · Limits, reasons & decisions 016–030", "03 · Judgment, contrast & outcomes 031–045", "04 · Consequences, timing & connection 046–060", "05 · Inference, perspective & relationships 061–075", "06 · Change, reactions & priorities 076–090", "07 · Responsibility, rules & responses 091–105", "08 · Nuance, attitudes & trade-offs 106–120", "09 · Requests, feelings & uncertainty 121–135", "10 · Limits, expectations & change 136–150", "11 · Conviction, effort & reactions 151–165", "12 · Turning points & conversation flow 166–180", "Bonus A · 38 hidden spoken patterns", "Bonus B · 40 everyday expressions", "Bonus C · 16 Kansai expressions", "Sound like a conversation", "Complete expression finder"], "samples": [{"id": "N2-N2 · 001", "num": "N2 · 001", "book": "n2", "register": "Formal / Written", "term": "〜以上は / 〜上は", "reading": "(- ijou wa / -ue wa)", "meaning": "Now that / Since (as long as a decision is made)", "note": "Nuance / when to use: からには emphasizes commitment; 以上は and 上は sound more weighty or written.", "example_jp": "もうやるって決めたからにはさ、途中で投げ出したくないし、しんどくても最後までやり切りたいんだよね。", "example_en": "Now that I've decided to do it, I don't want to quit halfway. Even if it's tough, I want to see it through."}, {"id": "N2-N2 · 023", "num": "N2 · 023", "book": "n2", "register": "Formal / Written", "term": "〜にあたり / 〜にあたって", "reading": "(-ni atari)", "meaning": "On the occasion of / Upon", "note": "Nuance / when to use: にあたって marks preparation for a significant event; 引っ越す前に is more everyday.", "example_jp": "引っ越すにあたって、まず何から準備したらいいか全然分かんなくてさ、リスト作ろうかなって。", "example_en": "As I get ready to move, I have no idea where to start, so I'm thinking of making a list."}, {"id": "N2-N2 · 045", "num": "N2 · 045", "book": "n2", "register": "Natural / Casual", "term": "〜ものなら", "reading": "(-mono nara)", "meaning": "If (I/one) could...", "note": "Nuance / when to use: Potential + ものなら expresses a difficult or unlikely wish; もんなら is casual.", "example_jp": "やり直せるもんならやり直したいよ。あのとき変に意地張んなきゃよかった。", "example_en": "If I could redo it, I would. I wish I hadn't been so stubborn back then."}, {"id": "N2-N2 · 067", "num": "N2 · 067", "book": "n2", "register": "Natural / Standard", "term": "〜反面", "reading": "(-hanmen)", "meaning": "On the other hand / On the flip side", "note": "Nuance / when to use: 反面 contrasts two aspects of the same situation; その分 or でも may fit in speech.", "example_jp": "一人暮らしって自由で楽しい反面、体調崩したとき地味に心細くなるんだよね。", "example_en": "Living alone is fun and freeing, but the flip side is that it gets lonely when you're sick."}, {"id": "N2-N2 · 089", "num": "N2 · 089", "book": "n2", "register": "Formal / Written", "term": "〜を契機に / 〜を契機として", "reading": "(-wo keiki ni)", "meaning": "Taking X as an opportunity / Turning point", "note": "Nuance / when to use: を契機に is a formal turning point; をきっかけに is its everyday counterpart in many contexts.", "example_jp": "あのイベントをきっかけに日本語で話す友達が増えてさ、最近やっと勉強が楽しくなってきた。", "example_en": "That event helped me make more friends I speak Japanese with, and studying is finally getting fun."}, {"id": "N2-N2 · 111", "num": "N2 · 111", "book": "n2", "register": "Formal / Written", "term": "〜は元より", "reading": "(-wa motoyori)", "meaning": "Of course..., to say nothing of...", "note": "Nuance / when to use: はもとより is formal; はもちろん is conversational and often sufficient.", "example_jp": "日本語はもちろん、文化とか生活のことまで教えてくれるから、あの人と話すの楽しいんだよね。", "example_en": "They teach me not just Japanese but culture and daily life too, so talking with them is fun."}, {"id": "N2-N2 · 133", "num": "N2 · 133", "book": "n2", "register": "Natural / Casual", "term": "せめて", "reading": "(Semete)", "meaning": "At least", "note": "Nuance / when to use: せめて sets a minimum wish or acceptable compromise, unlike せいぜい, an upper limit.", "example_jp": "全部は無理でもさ、せめて今日中に一章だけ終わらせたいんだよね。明日ちょっと楽になるし。", "example_en": "Even if I can't finish it all, I want to get through at least one chapter today. Tomorrow will be easier."}, {"id": "N2-N2 · 155", "num": "N2 · 155", "book": "n2", "register": "Natural / Standard", "term": "〜に沿って", "reading": "(-ni sotte)", "meaning": "Along / In line with", "note": "Nuance / when to use: に沿って marks alignment with a route, guideline or plan.", "example_jp": "川に沿って歩いてけば駅着くって。迷いそうだったら地図見ながら行こ。", "example_en": "Apparently we'll reach the station if we walk along the river. If we might get lost, let's use the map."}, {"id": "N2-N2 · 177", "num": "N2 · 177", "book": "n2", "register": "Natural / Casual", "term": "〜ではないか / 〜じゃないか", "reading": "(-de wa nai ka / -ja nai ka)", "meaning": "Why don't we...? / Let's...", "note": "Nuance / when to use: Volitional + じゃないか is an invitation but can sound theatrical; ～しない？ or ～しよっか is everyday.", "example_jp": "せっかくみんな休み合ったんだし、久々にどっか出かけない？家でゴロゴロしてるのもいいけどさ。", "example_en": "Since we've finally got the same day off, want to go somewhere for a change? Lazing around at home is nice too, though."}, {"id": "N2-H19", "num": "H19", "book": "n2", "register": "Intermediate–Advanced", "term": "～って言いつつ", "reading": "", "meaning": "While saying that", "note": "Usage & nuance: Contrasts stated intention with action; often self-mocking.", "example_jp": "節約するって言いつつ、またコンビニでスイーツ買っちゃった。", "example_en": "I said I'd save money, but I bought sweets at the convenience store again."}, {"id": "N2-D03", "num": "D03", "book": "n2", "register": "Intermediate–Advanced", "term": "なんなら", "reading": "", "meaning": "If anything / if you want", "note": "Usage & nuance: Adds an option or stronger suggestion; not a universal equivalent of if you like.", "example_jp": "時間あるし、なんなら駅まで迎えに行こうか？", "example_en": "I've got time; want me to even come meet you at the station?"}, {"id": "N2-D25", "num": "D25", "book": "n2", "register": "Intermediate–Advanced", "term": "ついでに", "reading": "", "meaning": "While you're at it", "note": "Usage & nuance: Combines a secondary task with an existing trip; don't assume others owe you favors.", "example_jp": "コンビニ行くならついでに牛乳買ってきてくんない？あとでお金渡す！", "example_en": "If you're going to the convenience store, could you grab milk while you're at it? I'll pay you later."}], "total_entries": 274}};
+
+    const BOOK_META = {
+      rj: {
+        title: "Real Japanese: From Slang to Keigo",
+        subtitle: "話し方で変わる、リアルな日本語 · Living Japanese Edition",
+        kicker: "01 · Everyday Fluency",
+        color: "#1C3D5A",
+        desc: "557 numbered entries spanning internet slang, close-friend chat, Kansai speech, everyday polite talk, and high-formality keigo—complete with romaji, kana readings, and natural spoken models."
+      },
+      n3: {
+        title: "Master Spoken & Written JLPT N3",
+        subtitle: "生きた日本語 · Real Conversation Edition",
+        kicker: "02 · Intermediate",
+        color: "#15766A",
+        desc: "362 study entries pairing JLPT N3 grammar headwords with longer conversational turns, 18 mini-dialogues, hidden spoken patterns, and Kansai examples."
+      },
+      n2: {
+        title: "Master Spoken & Written JLPT N2",
+        subtitle: "教科書の先へ。生きた日本語。",
+        kicker: "03 · Intermediate–Advanced",
+        color: "#6B4C7A",
+        desc: "180 core N2 grammar lessons, 38 hidden speech patterns, 40 everyday expressions, 16 Kansai examples, and 12 conversation labs focused on nuance and attitude."
+      }
+    };
+
+    const ALL_SAMPLES = [
+      ...BOOKS_DATA.rj.samples,
+      ...BOOKS_DATA.n3.samples,
+      ...BOOKS_DATA.n2.samples
+    ];
+
+    // Safe localStorage helpers
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let state = {
+      filterBook: "all",
+      filterRegister: "all",
+      search: "",
+      showReading: true,
+      showEnglish: true,
+      savedIds: loadJSON("lj_saved_ids", []),
+      deckBook: "all",
+      deckIndex: 0,
+      quizGoal: null,
+      quizLevel: null,
+      adConfig: loadJSON("lj_ad_config", {
+        headline: "Get all 3 Living Japanese editions in one complete path.",
+        body: "Combine Real Japanese (Slang to Keigo), JLPT N3, and JLPT N2 to recognize formal patterns effortlessly and speak naturally in every room.",
+        bundleUrl: "#books",
+        bundleText: "View Book Links",
+        urlRj: "#bundle", priceRj: "",
+        urlN3: "#bundle", priceN3: "",
+        urlN2: "#bundle", priceN2: ""
+      })
+    };
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    // Speech Synthesis (ja-JP)
+    function speakJapanese(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio playback isn't supported in this browser.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP";
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+        showToast("Playing Japanese audio...");
+      } catch (e) {
+        showToast("Could not start audio playback.");
+      }
+    }
+
+    // Register matching helper
+    function matchesRegister(entry, reg) {
+      if (reg === "all") return true;
+      const r = (entry.register || "").toLowerCase();
+      if (reg === "slang") return r.includes("slang") || r.includes("net");
+      if (reg === "casual") return r.includes("casual");
+      if (reg === "kansai") return r.includes("kansai") || r.includes("regional");
+      if (reg === "natural") return r.includes("natural") || r.includes("everyday") || r.includes("standard");
+      if (reg === "polite") return r.includes("polite") || r.includes("high formality");
+      if (reg === "formal") return r.includes("formal") || r.includes("written");
+      return true;
+    }
+
+    function bookBadgeColor(book) {
+      if (book === "rj") return "bg-rj/10 text-rj";
+      if (book === "n3") return "bg-n3/10 text-n3";
+      return "bg-n2/10 text-n2";
+    }
+    function bookShortName(book) {
+      if (book === "rj") return "Real JP";
+      if (book === "n3") return "JLPT N3";
+      return "JLPT N2";
+    }
+
+    // Render sample explorer
+    function renderSamples() {
+      const grid = document.getElementById("samplesGrid");
+      const empty = document.getElementById("samplesEmpty");
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = ALL_SAMPLES.filter(s => {
+        if (state.filterBook !== "all" && s.book !== state.filterBook) return false;
+        if (!matchesRegister(s, state.filterRegister)) return false;
+        if (q) {
+          const hay = `${s.term} ${s.reading} ${s.meaning} ${s.example_jp} ${s.example_en} ${s.register}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(s => {
+        const isSaved = state.savedIds.includes(s.id);
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 transition hover:border-sumi/25 hover:shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${bookBadgeColor(s.book)}">${bookShortName(s.book)} · ${escapeHtml(s.num)}</span>
+                <span class="text-[10px] font-medium text-inkmuted truncate max-w-[130px]">${escapeHtml(s.register)}</span>
+              </div>
+              <div class="mt-3 text-xl font-bold text-sumi jp-text">${escapeHtml(s.term)}</div>
+              ${state.showReading && s.reading ? `<div class="mt-0.5 text-xs text-inkmuted">${escapeHtml(s.reading)}</div>` : ""}
+              ${state.showEnglish ? `<div class="mt-2 text-xs font-semibold text-sumi">${escapeHtml(s.meaning)}</div>` : ""}
+              <div class="mt-3 rounded-xl bg-washi p-3">
+                <div class="text-xs leading-relaxed font-medium text-sumi jp-text">${escapeHtml(s.example_jp)}</div>
+                ${state.showEnglish ? `<div class="mt-1 text-[11px] leading-relaxed text-inkmuted">${escapeHtml(s.example_en)}</div>` : ""}
+              </div>
+              ${s.note ? `<p class="mt-2.5 text-[11px] leading-relaxed text-inkmuted">${escapeHtml(s.note)}</p>` : ""}
+            </div>
+            <div class="mt-4 flex items-center justify-between border-t border-line/70 pt-3">
+              <button type="button" data-listen="${escapeAttr(s.example_jp)}" class="text-[11px] font-semibold text-n3 hover:underline">
+                Listen ▸
+              </button>
+              <button type="button" data-save="${escapeAttr(s.id)}" class="text-[11px] font-semibold transition ${isSaved ? 'text-hanko' : 'text-inkmuted hover:text-sumi'}">
+                ${isSaved ? 'Saved ★' : 'Save ☆'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-listen]").forEach(btn => {
+        btn.addEventListener("click", () => speakJapanese(btn.dataset.listen));
+      });
+      grid.querySelectorAll("[data-save]").forEach(btn => {
+        btn.addEventListener("click", () => toggleSave(btn.dataset.save));
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function toggleSave(id) {
+      const idx = state.savedIds.indexOf(id);
+      if (idx >= 0) {
+        state.savedIds.splice(idx, 1);
+        showToast("Removed from saved phrases.");
+      } else {
+        state.savedIds.push(id);
+        showToast("Saved to your study list.");
+      }
+      saveJSON("lj_saved_ids", state.savedIds);
+      updateSavedBadge();
+      renderSamples();
+    }
+
+    function updateSavedBadge() {
+      document.getElementById("savedCountBadge").textContent = String(state.savedIds.length);
+    }
+
+    // Flashcard deck
+    function getDeck() {
+      if (state.deckBook === "all") return ALL_SAMPLES.slice(0, 18);
+      return ALL_SAMPLES.filter(s => s.book === state.deckBook);
+    }
+
+    function renderFlashcard() {
+      const deck = getDeck();
+      if (!deck.length) return;
+      state.deckIndex = ((state.deckIndex % deck.length) + deck.length) % deck.length;
+      const card = deck[state.deckIndex];
+      document.getElementById("flashcard").classList.remove("flipped");
+      document.getElementById("cardProgress").textContent = `${state.deckIndex + 1} / ${deck.length}`;
+      const badge = document.getElementById("fcBadge");
+      badge.textContent = `${bookShortName(card.book)} · ${card.register}`;
+      document.getElementById("fcTerm").textContent = card.term;
+      document.getElementById("fcReading").textContent = card.reading || "";
+      document.getElementById("fcMeaning").textContent = card.meaning;
+      document.getElementById("fcExampleJp").textContent = card.example_jp;
+      document.getElementById("fcExampleEn").textContent = card.example_en;
+      document.getElementById("fcNote").textContent = card.note || "";
+    }
+
+    // Quiz logic
+    function evaluateQuiz() {
+      if (!state.quizGoal) return;
+      let match = "n3";
+      let reason = "JLPT N3 bridges core textbook grammar and longer natural daily conversations.";
+      if (state.quizGoal === "speak" || state.quizLevel === "early" && state.quizGoal !== "n2") {
+        match = "rj";
+        reason = "Start with Real Japanese to master natural tone, slang, Kansai phrases, and polite-to-keigo switches with romaji support.";
+      } else if (state.quizGoal === "n2" || state.quizLevel === "adv") {
+        match = "n2";
+        reason = "JLPT N2 targets intermediate–advanced nuance, written vs. spoken shifts, and 12 guided conversation labs.";
+      }
+      document.getElementById("qrTitle").textContent = BOOK_META[match].title;
+      document.getElementById("qrReason").textContent = reason;
+      const btn = document.getElementById("qrOpenBtn");
+      btn.dataset.target = match;
+      document.getElementById("quizResult").classList.remove("hidden");
+    }
+
+    // Preview Modal
+    function openPreview(bookKey) {
+      const meta = BOOK_META[bookKey];
+      const book = BOOKS_DATA[bookKey];
+      document.getElementById("pmHeaderBar").style.backgroundColor = meta.color;
+      document.getElementById("pmKicker").textContent = meta.kicker;
+      document.getElementById("pmKicker").style.color = meta.color;
+      document.getElementById("pmTitle").textContent = meta.title;
+      document.getElementById("pmSubtitle").textContent = meta.subtitle;
+      document.getElementById("pmDesc").textContent = meta.desc;
+
+      const chEl = document.getElementById("pmChapters");
+      chEl.innerHTML = book.chapters.slice(0, 14).map(ch =>
+        `<li class="rounded-lg border border-line bg-white px-3 py-2">${escapeHtml(ch)}</li>`
+      ).join("");
+
+      const sEl = document.getElementById("pmSamples");
+      sEl.innerHTML = book.samples.slice(0, 4).map(s => `
+        <div class="rounded-xl border border-line bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-sumi jp-text">${escapeHtml(s.term)}</span>
+            <button type="button" data-modal-listen="${escapeAttr(s.example_jp)}" class="text-[11px] font-semibold text-n3 hover:underline">Listen ▸</button>
+          </div>
+          <div class="mt-0.5 text-[11px] text-inkmuted">${escapeHtml(s.reading)} · ${escapeHtml(s.meaning)}</div>
+          <div class="mt-2 rounded-lg bg-washi p-2.5 text-xs text-sumi jp-text">${escapeHtml(s.example_jp)}</div>
+          <div class="mt-1 text-[11px] text-inkmuted">${escapeHtml(s.example_en)}</div>
+        </div>
+      `).join("");
+
+      sEl.querySelectorAll("[data-modal-listen]").forEach(btn => {
+        btn.addEventListener("click", () => speakJapanese(btn.dataset.modalListen));
+      });
+
+      const buyBtn = document.getElementById("pmBuyBtn");
+      const url = bookKey === "rj" ? state.adConfig.urlRj : bookKey === "n3" ? state.adConfig.urlN3 : state.adConfig.urlN2;
+      buyBtn.href = url || "#bundle";
+      buyBtn.target = url && url.startsWith("http") ? "_blank" : "_self";
+      buyBtn.rel = "noopener noreferrer";
+
+      document.getElementById("previewModal").classList.remove("hidden");
+      document.getElementById("previewModal").classList.add("flex");
+    }
+
+    function applyAdConfig() {
+      const c = state.adConfig;
+      document.getElementById("adHeadline").textContent = c.headline;
+      document.getElementById("adBody").textContent = c.body;
+      const adCta = document.getElementById("adPrimaryCta");
+      adCta.href = c.bundleUrl || "#books";
+      adCta.target = c.bundleUrl && c.bundleUrl.startsWith("http") ? "_blank" : "_self";
+      adCta.rel = "noopener noreferrer";
+      document.getElementById("adPrimaryText").textContent = c.bundleText || "View Book Links";
+
+      const bindBook = (id, priceId, url, price) => {
+        const a = document.getElementById(id);
+        a.href = url || "#bundle";
+        a.target = url && url.startsWith("http") ? "_blank" : "_self";
+        a.rel = "noopener noreferrer";
+        document.getElementById(priceId).textContent = price ? `· ${price}` : "";
+      };
+      bindBook("cta-rj", "price-rj", c.urlRj, c.priceRj);
+      bindBook("cta-n3", "price-n3", c.urlN3, c.priceN3);
+      bindBook("cta-n2", "price-n2", c.urlN2, c.priceN2);
+    }
+
+    function openAuthorModal() {
+      const c = state.adConfig;
+      document.getElementById("cfgAdHeadline").value = c.headline;
+      document.getElementById("cfgAdBody").value = c.body;
+      document.getElementById("cfgBundleUrl").value = c.bundleUrl === "#books" ? "" : c.bundleUrl;
+      document.getElementById("cfgBundleText").value = c.bundleText;
+      document.getElementById("cfgUrlRj").value = c.urlRj === "#bundle" ? "" : c.urlRj;
+      document.getElementById("cfgPriceRj").value = c.priceRj || "";
+      document.getElementById("cfgUrlN3").value = c.urlN3 === "#bundle" ? "" : c.urlN3;
+      document.getElementById("cfgPriceN3").value = c.priceN3 || "";
+      document.getElementById("cfgUrlN2").value = c.urlN2 === "#bundle" ? "" : c.urlN2;
+      document.getElementById("cfgPriceN2").value = c.priceN2 || "";
+      document.getElementById("cfgProtectMode").checked = protectEnabled;
+      document.getElementById("authorModal").classList.remove("hidden");
+      document.getElementById("authorModal").classList.add("flex");
+    }
+
+    function openSavedModal() {
+      const list = document.getElementById("savedList");
+      const items = ALL_SAMPLES.filter(s => state.savedIds.includes(s.id));
+      if (!items.length) {
+        list.innerHTML = `<div class="rounded-xl border border-dashed border-line bg-white p-8 text-center text-xs text-inkmuted">No saved phrases yet. Tap "Save ☆" on any sample card to build your study list.</div>`;
+      } else {
+        list.innerHTML = items.map(s => `
+          <div class="rounded-xl border border-line bg-white p-4 flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-sumi jp-text">${escapeHtml(s.term)}</div>
+              <div class="text-xs text-inkmuted mt-0.5">${escapeHtml(s.meaning)}</div>
+              <div class="text-[11px] text-n3 mt-1 jp-text">${escapeHtml(s.example_jp)}</div>
+            </div>
+            <button type="button" data-unsave="${escapeAttr(s.id)}" class="text-xs text-hanko hover:underline shrink-0">Remove</button>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-unsave]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            toggleSave(btn.dataset.unsave);
+            openSavedModal();
+          });
+        });
+      }
+      document.getElementById("savedModal").classList.remove("hidden");
+      document.getElementById("savedModal").classList.add("flex");
+    }
+
+    // Event bindings
+    document.querySelectorAll("[data-preview]").forEach(btn => {
+      btn.addEventListener("click", () => openPreview(btn.dataset.preview));
+    });
+    document.getElementById("closePreviewBtn").addEventListener("click", () => {
+      document.getElementById("previewModal").classList.add("hidden");
+      document.getElementById("previewModal").classList.remove("flex");
+    });
+    document.getElementById("previewModal").addEventListener("click", e => {
+      if (e.target.id === "previewModal") {
+        e.target.classList.add("hidden");
+        e.target.classList.remove("flex");
+      }
+    });
+
+    document.querySelectorAll(".filter-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filterBook = btn.dataset.filterBook;
+        document.querySelectorAll(".filter-tab").forEach(b => {
+          b.className = "filter-tab rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-inkmuted transition hover:text-sumi";
+        });
+        btn.className = "filter-tab rounded-full bg-sumi px-3.5 py-1.5 text-xs font-semibold text-white transition";
+        renderSamples();
+      });
+    });
+
+    document.getElementById("registerFilter").addEventListener("change", e => {
+      state.filterRegister = e.target.value;
+      renderSamples();
+    });
+    document.getElementById("sampleSearch").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderSamples();
+    });
+
+    document.getElementById("toggleReadingBtn").addEventListener("click", e => {
+      state.showReading = !state.showReading;
+      e.currentTarget.textContent = `Readings: ${state.showReading ? "On" : "Off"}`;
+      renderSamples();
+    });
+    document.getElementById("toggleEnglishBtn").addEventListener("click", e => {
+      state.showEnglish = !state.showEnglish;
+      e.currentTarget.textContent = `English: ${state.showEnglish ? "On" : "Off"}`;
+      renderSamples();
+    });
+
+    // Flashcard events
+    const fc = document.getElementById("flashcard");
+    fc.addEventListener("click", () => fc.classList.toggle("flipped"));
+    fc.addEventListener("keydown", e => {
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        fc.classList.toggle("flipped");
+      }
+    });
+    document.getElementById("fcPrevBtn").addEventListener("click", () => { state.deckIndex--; renderFlashcard(); });
+    document.getElementById("fcNextBtn").addEventListener("click", () => { state.deckIndex++; renderFlashcard(); });
+    document.getElementById("fcListenBtn").addEventListener("click", () => {
+      const deck = getDeck();
+      if (deck[state.deckIndex]) speakJapanese(deck[state.deckIndex].example_jp);
+    });
+    document.querySelectorAll(".deck-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.deckBook = btn.dataset.deck;
+        state.deckIndex = 0;
+        document.querySelectorAll(".deck-btn").forEach(b => {
+          b.className = "deck-btn rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-inkmuted";
+        });
+        btn.className = "deck-btn rounded-full bg-sumi px-3 py-1 text-xs font-semibold text-white";
+        renderFlashcard();
+      });
+    });
+
+    // Quiz events
+    document.querySelectorAll(".quiz-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.quizGoal = btn.dataset.goal;
+        document.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("border-n3", "bg-[#F2F8F6]"));
+        btn.classList.add("border-n3", "bg-[#F2F8F6]");
+        evaluateQuiz();
+      });
+    });
+    document.querySelectorAll(".quiz-lvl").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.quizLevel = btn.dataset.level;
+        document.querySelectorAll(".quiz-lvl").forEach(b => b.classList.remove("border-n3", "bg-[#F2F8F6]"));
+        btn.classList.add("border-n3", "bg-[#F2F8F6]");
+        evaluateQuiz();
+      });
+    });
+    document.getElementById("qrOpenBtn").addEventListener("click", e => {
+      if (e.currentTarget.dataset.target) openPreview(e.currentTarget.dataset.target);
+    });
+
+    // Saved & Author modals
+    document.getElementById("openSavedBtn").addEventListener("click", openSavedModal);
+    document.getElementById("closeSavedBtn").addEventListener("click", () => {
+      document.getElementById("savedModal").classList.add("hidden");
+      document.getElementById("savedModal").classList.remove("flex");
+    });
+
+    ["openAuthorBtn", "openAuthorBtn2", "footerAuthorBtn"].forEach(id => {
+      document.getElementById(id).addEventListener("click", openAuthorModal);
+    });
+    document.getElementById("closeAuthorBtn").addEventListener("click", () => {
+      document.getElementById("authorModal").classList.add("hidden");
+      document.getElementById("authorModal").classList.remove("flex");
+    });
+    document.getElementById("saveAuthorBtn").addEventListener("click", () => {
+      state.adConfig = {
+        headline: document.getElementById("cfgAdHeadline").value.trim() || "Get all 3 Living Japanese editions in one complete path.",
+        body: document.getElementById("cfgAdBody").value.trim() || "Combine all three books to recognize formal patterns effortlessly and speak naturally.",
+        bundleUrl: document.getElementById("cfgBundleUrl").value.trim() || "#books",
+        bundleText: document.getElementById("cfgBundleText").value.trim() || "View Book Links",
+        urlRj: document.getElementById("cfgUrlRj").value.trim() || "#bundle",
+        priceRj: document.getElementById("cfgPriceRj").value.trim(),
+        urlN3: document.getElementById("cfgUrlN3").value.trim() || "#bundle",
+        priceN3: document.getElementById("cfgPriceN3").value.trim(),
+        urlN2: document.getElementById("cfgUrlN2").value.trim() || "#bundle",
+        priceN2: document.getElementById("cfgPriceN2").value.trim()
+      };
+      protectEnabled = document.getElementById("cfgProtectMode").checked;
+      saveJSON("lj_protect_mode", protectEnabled);
+      applyProtectionState();
+      saveJSON("lj_ad_config", state.adConfig);
+      applyAdConfig();
+      document.getElementById("authorModal").classList.add("hidden");
+      document.getElementById("authorModal").classList.remove("flex");
+      showToast("Book ads & store links updated!");
+    });
+    document.getElementById("resetAuthorBtn").addEventListener("click", () => {
+      try { localStorage.removeItem("lj_ad_config"); } catch (e) {}
+      state.adConfig = {
+        headline: "Get all 3 Living Japanese editions in one complete path.",
+        body: "Combine Real Japanese (Slang to Keigo), JLPT N3, and JLPT N2 to recognize formal patterns effortlessly and speak naturally in every room.",
+        bundleUrl: "#books",
+        bundleText: "View Book Links",
+        urlRj: "#bundle", priceRj: "",
+        urlN3: "#bundle", priceN3: "",
+        urlN2: "#bundle", priceN2: ""
+      };
+      applyAdConfig();
+      openAuthorModal();
+      showToast("Reset to default ad settings.");
+    });
+
+    // Scroll reveal + number count-up
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    function animateCounters() {
+      document.querySelectorAll("[data-count]").forEach(el => {
+        const target = parseInt(el.dataset.count, 10);
+        const dur = 900;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString();
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+
+    // --- Content & Screenshot Deterrent Protection ---
+    let protectEnabled = loadJSON("lj_protect_mode", true);
+    let blackoutTimer = null;
+
+    function triggerBlackout(reason, autoClearMs = 0) {
+      if (!protectEnabled) return;
+      const el = document.getElementById("privacyBlackout");
+      document.getElementById("blackoutReason").textContent = reason || "Screen capture and copying are restricted on this page. Return focus to continue reading.";
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+      clearTimeout(blackoutTimer);
+      if (autoClearMs > 0) {
+        blackoutTimer = setTimeout(clearBlackout, autoClearMs);
+      }
+    }
+
+    function clearBlackout() {
+      const el = document.getElementById("privacyBlackout");
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function applyProtectionState() {
+      document.body.classList.toggle("protected-mode", protectEnabled);
+      if (!protectEnabled) clearBlackout();
+    }
+
+    document.getElementById("dismissBlackoutBtn").addEventListener("click", clearBlackout);
+
+    // Block right-click & drag/copy when enabled
+    document.addEventListener("contextmenu", e => {
+      if (protectEnabled && !["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
+        e.preventDefault();
+        showToast("Right-click is disabled to protect book content.");
+      }
+    });
+    document.addEventListener("copy", e => {
+      if (protectEnabled && !["INPUT", "TEXTAREA"].includes(e.target.tagName)) {
+        e.preventDefault();
+        showToast("Copying is disabled on this page.");
+      }
+    });
+
+    // Detect common screenshot / print / save shortcuts
+    document.addEventListener("keydown", e => {
+      if (!protectEnabled) return;
+      const k = (e.key || "").toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      const isPrintScreen = e.key === "PrintScreen" || e.code === "PrintScreen";
+      const isMacShot = e.metaKey && e.shiftKey && ["3", "4", "5", "s"].includes(k);
+      const isWinSnip = (e.ctrlKey || e.metaKey) && e.shiftKey && k === "s";
+      const isPrintOrSave = mod && (k === "p" || k === "s");
+
+      if (isPrintScreen || isMacShot || isWinSnip || isPrintOrSave) {
+        e.preventDefault();
+        triggerBlackout("Screenshot, save, and print shortcuts are restricted on this page.", 3500);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText("").catch(() => {});
+          }
+        } catch (err) {}
+      }
+    });
+
+    // Blackout when window loses focus (e.g., Snipping Tool / OS capture) or tab hides
+    window.addEventListener("blur", () => {
+      if (protectEnabled) triggerBlackout("Window unfocused — content hidden to deter screen capture.");
+    });
+    window.addEventListener("focus", () => {
+      if (protectEnabled) clearBlackout();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!protectEnabled) return;
+      if (document.hidden) {
+        triggerBlackout("Tab hidden — content protected.");
+      } else {
+        clearBlackout();
+      }
+    });
+
+    // Init
+    applyProtectionState();
+    applyAdConfig();
+    updateSavedBadge();
+    renderSamples();
+    renderFlashcard();
+    animateCounters();
+  </script>
+</body>
+</html>
